@@ -36,6 +36,16 @@ main{padding-bottom:70px}.section{margin-top:44px;scroll-margin-top:20px}.sectio
 /* ลดช่องว่างแนวตั้งของการ์ดเวลาเล็กน้อย */
 .focus-active .timer{padding-top:16px;padding-bottom:16px;gap:16px}.focus-active .timer-count{margin:5px 0}.focus-active .timer-btns{margin-top:12px}.focus-active .timer-right{padding-top:10px}.focus-active .timer-right select{margin-bottom:0}
 
+/* Desktop: วางตัวจับเวลาไว้ข้างขวาของท่า เพื่อไม่ต้องสลับ scroll */
+@media(min-width:860px){
+ .focus-active #timer{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.9fr);gap:18px;align-items:start}
+ .focus-active .focus-exercise{margin:0}
+ .focus-active .timer{position:sticky;top:16px;margin:0}
+ .focus-active .timer-left{width:100%}
+ .focus-active .focus-image{height:clamp(300px,40vw,480px)}
+ .focus-active .timer-count{font-size:clamp(56px,6vw,84px)}
+}
+
 
 /* Keep workout controls reachable and paused state visible. */
 .timer-status{color:#ffd0bd;font-size:13px;margin:4px 0 8px}

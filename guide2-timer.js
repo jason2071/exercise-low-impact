@@ -2,14 +2,40 @@
 'use strict';
 
 const el=id=>document.getElementById(id);
-const controls={start:el('kb-start'),pause:el('kb-pause'),reset:el('kb-reset'),rounds:el('guide-rounds'),week:el('guide-week')};
+const controls={start:el('kb-start'),pause:el('kb-pause'),reset:el('kb-reset'),rounds:el('guide-rounds'),week:el('guide-week'),rest:el('guide-rest')};
 const strength=[['db-1',2],['db-2',2],['db-3',2,true],['db-4',2],['db-5',2]];
 const walkMinutes={'walk-light':[15,20,25,30],walk:[25,30,35,40]};
 const savedWeek=new URLSearchParams(window.location.search).get('week');
+const savedRest=new URLSearchParams(window.location.search).get('rest');
 let week=['1','2','3','4'].includes(savedWeek)?savedWeek:'1';
+let rest=['30','45','60'].includes(savedRest)?savedRest:'60';
 controls.week.value=week;
+controls.rest.value=rest;
 let workout='',stages=[],index=0,remaining=0,running=false,completed=false;
 let deadline=0,interval=null,audio=null,lastSecond=null,pauseReason='',displayedCard=null;
+
+function strengthTotal(){
+ let total=10;
+ strength.forEach(([card,sets,twoSides],position)=>{
+  for(let set=1;set<=sets;set++){
+   total+=40+(twoSides?50:0);
+   if(set<sets||position<strength.length-1)total+=Number(rest);
+  }
+ });
+ return total;
+}
+
+function formatTotal(seconds){
+ const minutes=Math.floor(seconds/60),left=seconds%60;
+ return minutes+' นาที'+(left?' '+left+' วินาที':'');
+}
+
+function updateStrengthSummary(){
+ const total=strengthTotal();
+ el('guide-rest-text').textContent=rest;
+ el('guide-strength-total').textContent=formatTotal(total);
+ el('guide-rest-note').textContent='รวม '+formatTotal(total)+' · เปลี่ยนได้ก่อนกดเริ่ม';
+}
 
 function buildStages(){
  if(walkMinutes[workout]){
@@ -45,7 +71,7 @@ function buildStages(){
    }
    if(set<sets||position<exercises.length-1){
     const nextCard=set<sets?card:exercises[position+1][0];
-    queue.push({label:'พักก่อนเซตถัดไป',duration:60,card:nextCard});
+    queue.push({label:'พักก่อนเซตถัดไป',duration:Number(rest),card:nextCard});
    }
   }
  });
@@ -83,6 +109,7 @@ function render(){
  controls.pause.disabled=!running;
  controls.rounds.disabled=running;
  controls.week.disabled=running;
+ controls.rest.disabled=running;
  controls.start.textContent=index||remaining<stages[0].duration?'▶ ทำต่อ':'▶ เริ่ม';
 }
 
@@ -158,6 +185,8 @@ function reset(){
  if(walkMinutes[workout]){
   const total=walkMinutes[workout][Number(week)-1];
   el('guide-walk-total').textContent='รวม '+total+' นาที · วอร์ม 5 + เดิน '+(total-10)+' + คูลดาวน์ 5';
+ }else{
+  updateStrengthSummary();
  }
  index=0;
  remaining=stages[0].duration;
@@ -172,6 +201,7 @@ document.addEventListener('guide-workout',event=>{
  workout=event.detail;
  el('guide-round-options').hidden=workout!=='tabata';
  el('guide-week-options').hidden=!walkMinutes[workout];
+ el('guide-rest-options').hidden=workout!=='dumbbell';
  reset();
 });
 controls.start.addEventListener('click',start);
@@ -197,6 +227,20 @@ controls.rounds.addEventListener('change',()=>{
  }
  reset();
 });
+controls.rest.addEventListener('change',()=>{
+ if(!completed&&(index||remaining<stages[0].duration)&&!window.confirm('เปลี่ยนเวลาพักและเริ่มจับเวลาใหม่หรือไม่?')){
+  controls.rest.value=rest;
+  return;
+ }
+ rest=controls.rest.value;
+ try{
+  const url=new URL(window.location.href);
+  url.searchParams.set('rest',rest);
+  window.history.replaceState(null,'',url.href);
+ }catch(e){}
+ reset();
+});
+updateStrengthSummary();
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)pause('หยุดชั่วคราวเมื่อสลับหน้า · กดทำต่อเพื่อฝึกต่อ');
 });
