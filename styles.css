@@ -79,3 +79,7 @@ main{padding-bottom:70px}.section{margin-top:44px;scroll-margin-top:20px}.sectio
 .guide-link.dark:hover{background:#f2f5f9}
 @media(max-width:620px){.hero .guide-link{width:100%}.home-links .guide-link{width:auto}}
 @media print{.guide-link{display:none!important}}
+
+/* แถวลิงก์ใน hero ไปคู่มือ/คลิป */
+.hero-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.hero-links .guide-link{margin-top:0}

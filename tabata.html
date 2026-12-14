@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="theme-color" content="#17283a"/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+<meta name="description" content="เครื่องเล่นคลิป Tabata 4 นาที เลือกจำนวนรอบได้ 4 6 8 หรือ 10 รอบ เล่นวนต่อเนื่องอัตโนมัติพร้อมนับรอบและเวลาที่เหลือ"/>
+<title>TABATA VIDEO — เครื่องเล่นคลิป 4 นาที</title>
+<link rel="stylesheet" href="styles.css?v=tabata-player"/>
+<style>
+.hero-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.hero-links .guide-link{margin-top:0}
+.video-page .hero{grid-template-columns:1fr}
+.video-layout{display:grid;grid-template-columns:auto minmax(280px,350px);justify-content:center;gap:22px;align-items:start}
+.video-stage{background:#0b1524;border-radius:20px;padding:10px;display:flex;justify-content:center;box-shadow:0 20px 45px #15223a1a}
+.video-stage video{display:block;height:min(72vh,680px);width:auto;max-width:100%;aspect-ratio:9/16;background:#000;border-radius:12px;object-fit:contain}
+.video-panel{background:#101c2e;color:#fff;border-radius:20px;padding:24px;box-shadow:0 20px 45px #15223a1a;display:flex;flex-direction:column}
+.video-round{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:8px}
+.video-round span{color:#b5c0d1;font-size:13px}
+.video-round strong{font:800 clamp(44px,5vw,60px)/1 Manrope,sans-serif;letter-spacing:-.04em}
+.video-round .video-round-total{font:800 22px Manrope,sans-serif;color:#8ea0b8}
+.video-progress{height:8px;background:#314057;border-radius:10px;overflow:hidden;margin:16px 0 14px}
+.video-progress>div{height:100%;width:0;background:#ff7954;transition:width .25s}
+.video-remaining{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.video-remaining span{font-size:12px;color:#b5c0d1}
+.video-remaining strong{font:800 26px Manrope,sans-serif;letter-spacing:-.02em}
+.video-field{margin-top:20px}
+.video-field label{display:block;margin-bottom:7px;color:#c2cbd8;font-size:12px}
+.video-field select{width:100%;background:#25334a;border:1px solid #42536b;color:#fff;border-radius:10px;padding:11px 12px}
+.video-field select:focus-visible{outline:3px solid #ffae8d;outline-offset:3px}
+.video-meta{font-size:11px;color:#acb9cc;margin:10px 0 0}
+.video-controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.video-controls .btn{flex:1 1 auto;min-height:46px}
+.video-panel .timer-status{margin:10px 0 0}
+@media(max-width:859px){
+ .video-layout{grid-template-columns:1fr;gap:14px}
+ .video-stage{max-width:420px;width:100%;margin:0 auto}
+ .video-stage video{width:100%;height:auto;max-height:78vh}
+ .video-panel{max-width:420px;width:100%;margin:0 auto;padding:20px}
+}
+@media(max-width:620px){.video-controls .btn{flex:1 1 100%}}
+</style>
+</head>
+<body class="video-page">
+<header class="header">
+ <div class="shell">
+  <nav class="nav">
+   <div class="brand">MOVE<span> / </span>STRONG</div>
+   <div class="navlinks"><a href="index.html">คู่มือหลัก</a><a href="guide2.html">คู่มือที่ 2</a><a href="tabata.html">คลิป Tabata</a></div>
+  </nav>
+  <div class="hero">
+   <div class="hero-copy">
+    <div class="eyebrow">TABATA VIDEO · 20 / 10 · 4 MINUTES</div>
+    <h1>คลิป Tabata<br/><em>4 นาที</em></h1>
+    <p class="lead">เปิดคลิปฝึก Tabata 4 นาที แล้วเลือกจำนวนรอบที่จะเล่นต่อเนื่อง</p>
+    <p class="weekly-summary">1 รอบ = 4 นาที · ค่าเริ่มต้น 6 รอบ ประมาณ 24 นาที</p>
+    <div class="hero-links">
+     <a class="guide-link" href="index.html">← คู่มือหลัก (Tabata 4 สัปดาห์)</a>
+     <a class="guide-link dark" href="guide2.html">คู่มือที่ 2 · Dumbbell × Cardio →</a>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+<main class="shell">
+ <section class="section" id="video-section">
+  <div class="section-heading">
+   <div><div class="kicker">01 / Tabata video</div><h2>เครื่องเล่นคลิป Tabata</h2></div>
+   <div class="heading-note">คลิปจะเล่นวนต่อเนื่องอัตโนมัติจนครบจำนวนรอบที่เลือก</div>
+  </div>
+  <div class="video-layout">
+   <div class="video-stage">
+    <video id="player" controls playsinline preload="metadata" poster="videos/tabata-poster.jpg" src="videos/tabata.mp4">เบราว์เซอร์นี้ไม่รองรับการเล่นวิดีโอ</video>
+   </div>
+   <div class="video-panel" role="region" aria-label="ตัวควบคุมการเล่นคลิป Tabata">
+    <div class="timer-eyebrow" id="video-phase">พร้อมเริ่ม</div>
+    <div class="video-round" aria-live="polite"><span>รอบที่</span><strong id="video-round">1</strong><span class="video-round-total" id="video-round-total">/ 6</span></div>
+    <div class="video-progress" aria-hidden="true"><div id="video-progress-fill"></div></div>
+    <div class="video-remaining"><span>เหลือทั้งหมด</span><strong id="video-remaining">24:05</strong></div>
+    <div class="video-field">
+     <label for="video-rounds">จำนวนรอบที่เล่น</label>
+     <select id="video-rounds"><option value="4">4 รอบ</option><option value="6" selected>6 รอบ (ค่าเริ่มต้น)</option><option value="8">8 รอบ</option><option value="10">10 รอบ</option></select>
+    </div>
+    <p class="video-meta" id="video-meta">รวม 6 รอบ · ประมาณ 24 นาที 5 วินาที</p>
+    <div class="video-controls">
+     <button type="button" class="btn" id="video-toggle">▶ เริ่ม</button>
+     <button type="button" class="btn secondary" id="video-reset">↻ เริ่มใหม่</button>
+    </div>
+    <div class="timer-status" id="video-status" role="status" hidden></div>
+   </div>
+  </div>
+  <div class="info-strip">
+   <div class="mini"><b>⏱️ 1 รอบ = 4 นาที</b><span>ในคลิปฝึก 20 วินาที พัก 10 วินาที ต่อเนื่องจนครบ 1 รอบ</span></div>
+   <div class="mini"><b>🔁 เลือกได้ 4 · 6 · 8 · 10 รอบ</b><span>ค่าเริ่มต้น 6 รอบ ระบบเล่นวนรอบถัดไปให้อัตโนมัติ</span></div>
+   <div class="mini"><b>⏳ เวลารวมโดยประมาณ</b><span>4 รอบ 16 นาที · 6 รอบ 24 นาที · 8 รอบ 32 นาที · 10 รอบ 40 นาที</span></div>
+  </div>
+  <div class="hint"><b>ก่อนเริ่ม:</b> วอร์ม 5 นาที และคูลดาวน์ 5 นาทีหลังจบ · เลือกจำนวนรอบแล้วกด ▶ เริ่ม · หากเจ็บเข่า เหนื่อยผิดปกติ หรือเวียนศีรษะ ให้หยุดพักทันที</div>
+ </section>
+</main>
+<footer class="footer"><div class="shell"><b>MOVE / STRONG — Tabata Video Player</b><p>เครื่องเล่นคลิปฝึก Tabata 4 นาทีสำหรับฝึกที่บ้าน · ไฟล์วิดีโอเก็บไว้ในเว็บ (videos/tabata.mp4) หน้าเว็บนี้ใช้เพื่อวางแผนออกกำลังกาย ไม่ใช่การวินิจฉัยโรค</p><p class="sources"><a href="index.html">← คู่มือหลัก (Tabata 4 สัปดาห์)</a> · <a href="guide2.html">คู่มือที่ 2 (Dumbbell × Cardio) →</a></p></div></footer>
+<script src="tabata-video.js?v=rounds"></script>
+</body>
+</html>
