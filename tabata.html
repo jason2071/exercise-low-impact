@@ -30,8 +30,8 @@
 .video-field select{width:100%;background:#25334a;border:1px solid #42536b;color:#fff;border-radius:10px;padding:11px 12px}
 .video-field select:focus-visible{outline:3px solid #ffae8d;outline-offset:3px}
 .video-meta{font-size:11px;color:#acb9cc;margin:10px 0 0}
-.video-controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
-.video-controls .btn{flex:1 1 auto;min-height:46px}
+.video-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:18px}
+.video-controls .btn{width:100%;min-height:46px;padding:12px 8px;white-space:nowrap}
 .video-panel .timer-status{margin:10px 0 0}
 /* โหมด theater: ขยายเต็มหน้าต่างเบราว์เซอร์โดยไม่ใช้ Fullscreen API */
 body.theater{overflow:hidden}
@@ -49,7 +49,7 @@ body.theater{overflow:hidden}
  .theater .video-stage video{width:100%;height:auto;max-height:68vh;max-height:68dvh}
  .theater .video-panel{max-width:420px;width:100%;margin:0 auto}
 }
-@media(max-width:620px){.video-controls .btn{flex:1 1 100%}}
+@media(max-width:620px){.video-controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="video-page">
