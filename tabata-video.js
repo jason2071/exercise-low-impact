@@ -5,6 +5,7 @@ const el=id=>document.getElementById(id);
 const player=el('player');
 const roundsSelect=el('video-rounds');
 const toggleBtn=el('video-toggle');
+const muteBtn=el('video-mute');
 const resetBtn=el('video-reset');
 const theaterBtn=el('video-theater');
 const roundEl=el('video-round');
@@ -17,6 +18,7 @@ const statusEl=el('video-status');
 
 const ALLOWED_ROUNDS=[4,6,8,10];
 const FALLBACK_DURATION=240;
+const MUTE_STORAGE_KEY='tabata-video-muted';
 
 const savedRounds=Number(new URLSearchParams(window.location.search).get('rounds'));
 let targetRounds=ALLOWED_ROUNDS.includes(savedRounds)?savedRounds:6;
@@ -136,6 +138,31 @@ theaterBtn.addEventListener('click',()=>{
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&document.body.classList.contains('theater'))setTheater(false);
 });
+
+function readSavedMute(){
+ try{return window.localStorage.getItem(MUTE_STORAGE_KEY)==='1';}catch(e){return false;}
+}
+function saveMute(muted){
+ try{window.localStorage.setItem(MUTE_STORAGE_KEY,muted?'1':'0');}catch(e){}
+}
+function renderMute(){
+ const muted=player.muted;
+ const label=muted?'เปิดเสียง':'ปิดเสียง';
+ muteBtn.textContent=(muted?'🔊 ':'🔇 ')+label;
+ muteBtn.title=label;
+ muteBtn.setAttribute('aria-label',label);
+}
+muteBtn.addEventListener('click',()=>{
+ player.muted=!player.muted;
+ saveMute(player.muted);
+ renderMute();
+});
+player.addEventListener('volumechange',()=>{
+ saveMute(player.muted);
+ renderMute();
+});
+player.muted=readSavedMute();
+renderMute();
 
 roundsSelect.addEventListener('change',()=>{
  const next=Number(roundsSelect.value);
