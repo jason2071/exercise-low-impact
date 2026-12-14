@@ -6,6 +6,7 @@ const player=el('player');
 const roundsSelect=el('video-rounds');
 const toggleBtn=el('video-toggle');
 const resetBtn=el('video-reset');
+const theaterBtn=el('video-theater');
 const roundEl=el('video-round');
 const roundTotalEl=el('video-round-total');
 const phaseEl=el('video-phase');
@@ -123,6 +124,18 @@ toggleBtn.addEventListener('click',()=>{
 });
 
 resetBtn.addEventListener('click',()=>{resetState(true);});
+
+function setTheater(active){
+ document.body.classList.toggle('theater',active);
+ theaterBtn.setAttribute('aria-pressed',String(active));
+ theaterBtn.textContent=active?'✕ ออกโหมด theater':'🎭 โหมด theater';
+}
+theaterBtn.addEventListener('click',()=>{
+ setTheater(!document.body.classList.contains('theater'));
+});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&document.body.classList.contains('theater'))setTheater(false);
+});
 
 roundsSelect.addEventListener('change',()=>{
  const next=Number(roundsSelect.value);
