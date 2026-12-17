@@ -15,9 +15,13 @@ const remainingEl=el('video-remaining');
 const progressEl=el('video-progress-fill');
 const metaEl=el('video-meta');
 const statusEl=el('video-status');
+const restOverlay=el('video-rest-overlay');
+const restCountEl=el('video-rest-count');
+const restNextEl=el('video-rest-next');
 
 const ALLOWED_ROUNDS=[4,6,8,10];
 const FALLBACK_DURATION=240;
+const REST_SECONDS=30;
 const MUTE_STORAGE_KEY='tabata-video-muted';
 
 const savedRounds=Number(new URLSearchParams(window.location.search).get('rounds'));
@@ -27,8 +31,16 @@ let finished=false;
 let duration=player.duration>0&&Number.isFinite(player.duration)?player.duration:FALLBACK_DURATION;
 let wakeLock=null;
 let errorMessage='';
+let resting=false;
+let restRemaining=0;
+let restDeadline=0;
+let restInterval=null;
 
 roundsSelect.value=String(targetRounds);
+
+function setText(node,text){
+ if(node.textContent!==text)node.textContent=text;
+}
 
 function formatTime(seconds){
  const total=Math.max(0,Math.round(seconds));
@@ -43,13 +55,23 @@ function formatDuration(seconds){
  return minutes+' นาที'+(rest?' '+rest+' วินาที':'');
 }
 
-function totalSeconds(){return targetRounds*duration;}
-function elapsedSeconds(){return (currentRound-1)*duration+Math.min(Math.max(0,player.currentTime||0),duration);}
-function hasStarted(){return currentRound>1||finished||(player.currentTime||0)>0.05||!player.paused;}
+function totalSeconds(){return targetRounds*duration+(targetRounds-1)*REST_SECONDS;}
+
+function elapsedSeconds(){
+ if(finished)return totalSeconds();
+ if(resting){
+  const restDone=Math.max(0,Math.min(REST_SECONDS,REST_SECONDS-restRemaining));
+  return currentRound*duration+(currentRound-1)*REST_SECONDS+restDone;
+ }
+ const doneRounds=currentRound-1;
+ return doneRounds*(duration+REST_SECONDS)+Math.min(Math.max(0,player.currentTime||0),duration);
+}
+
+function hasStarted(){return resting||currentRound>1||finished||(player.currentTime||0)>0.05||!player.paused;}
 function isPlaying(){return !player.paused&&!player.ended&&!finished;}
 
 function updateMeta(){
- metaEl.textContent='รวม '+targetRounds+' รอบ · ประมาณ '+formatDuration(totalSeconds());
+ setText(metaEl,'รวม '+targetRounds+' รอบ · ประมาณ '+formatDuration(totalSeconds())+' (รวมพักระหว่างรอบ)');
 }
 
 function render(){
@@ -57,28 +79,44 @@ function render(){
  const started=hasStarted();
  const playing=isPlaying();
  if(finished){
-  roundEl.textContent=String(targetRounds);
-  roundTotalEl.textContent='/ '+targetRounds;
-  remainingEl.textContent='0:00';
+  setText(roundEl,String(targetRounds));
+  setText(roundTotalEl,'/ '+targetRounds);
+  setText(remainingEl,'0:00');
   progressEl.style.width='100%';
-  phaseEl.textContent='เล่นครบแล้ว';
-  toggleBtn.textContent='↻ เล่นอีกครั้ง';
+  setText(phaseEl,'เล่นครบแล้ว');
+  setText(toggleBtn,'↻ เล่นอีกครั้ง');
  }else{
-  roundEl.textContent=String(currentRound);
-  roundTotalEl.textContent='/ '+targetRounds;
-  remainingEl.textContent=formatTime(total-elapsedSeconds());
-  progressEl.style.width=(100*Math.min(1,Math.max(0,elapsedSeconds()/total)))+'%';
-  phaseEl.textContent=playing?'กำลังเล่น':started?'หยุดชั่วคราว':'พร้อมเริ่ม';
-  toggleBtn.textContent=playing?'⏸ หยุดชั่วคราว':started?'▶ ทำต่อ':'▶ เริ่ม';
+  setText(roundEl,String(currentRound));
+  setText(roundTotalEl,'/ '+targetRounds);
+  const elapsed=elapsedSeconds();
+  setText(remainingEl,formatTime(total-elapsed));
+  progressEl.style.width=(100*Math.min(1,Math.max(0,elapsed/total)))+'%';
+  if(resting){
+   setText(phaseEl,'พัก '+REST_SECONDS+' วินาที');
+   setText(toggleBtn,'⏭ ข้ามการพัก');
+  }else{
+   setText(phaseEl,playing?'กำลังเล่น':started?'หยุดชั่วคราว':'พร้อมเริ่ม');
+   setText(toggleBtn,playing?'⏸ หยุดชั่วคราว':started?'▶ ทำต่อ':'▶ เริ่ม');
+  }
+ }
+ if(resting&&!finished){
+  restOverlay.hidden=false;
+  setText(restCountEl,String(Math.max(0,Math.ceil(restRemaining))));
+  setText(restNextEl,'รอบที่ '+(currentRound+1)+' / '+targetRounds);
+ }else{
+  restOverlay.hidden=true;
  }
  if(finished){
-  statusEl.textContent='ครบ '+targetRounds+' รอบแล้ว เยี่ยมเลย!';
+  setText(statusEl,'ครบ '+targetRounds+' รอบแล้ว เยี่ยมเลย!');
+  statusEl.hidden=false;
+ }else if(resting){
+  setText(statusEl,'เริ่มรอบที่ '+(currentRound+1)+' ในอีก '+Math.max(0,Math.ceil(restRemaining))+' วินาที');
   statusEl.hidden=false;
  }else if(errorMessage){
-  statusEl.textContent=errorMessage;
+  setText(statusEl,errorMessage);
   statusEl.hidden=false;
  }else{
-  statusEl.textContent='';
+  setText(statusEl,'');
   statusEl.hidden=true;
  }
 }
@@ -97,7 +135,48 @@ async function requestWakeLock(){
  }catch(e){}
 }
 
+function clearRestTimer(){
+ if(restInterval){clearInterval(restInterval);restInterval=null;}
+}
+
+function startNextRound(){
+ resting=false;
+ restRemaining=0;
+ currentRound++;
+ errorMessage='';
+ try{player.currentTime=0;}catch(e){}
+ render();
+ const promise=player.play();
+ if(promise&&promise.catch)promise.catch(()=>{render();});
+}
+
+function finishRest(){
+ clearRestTimer();
+ if(!resting)return;
+ startNextRound();
+}
+
+function tickRest(){
+ restRemaining=Math.max(0,(restDeadline-performance.now())/1000);
+ if(restRemaining<=0){finishRest();return;}
+ render();
+}
+
+function startRest(){
+ clearRestTimer();
+ resting=true;
+ restRemaining=REST_SECONDS;
+ restDeadline=performance.now()+REST_SECONDS*1000;
+ errorMessage='';
+ releaseWakeLock();
+ restInterval=setInterval(tickRest,200);
+ render();
+}
+
 function resetState(pausePlayback){
+ clearRestTimer();
+ resting=false;
+ restRemaining=0;
  if(pausePlayback&&!player.paused)player.pause();
  try{player.currentTime=0;}catch(e){}
  currentRound=1;
@@ -121,6 +200,7 @@ function startPlayback(){
 }
 
 toggleBtn.addEventListener('click',()=>{
+ if(resting){finishRest();return;}
  if(isPlaying()){player.pause();return;}
  startPlayback();
 });
@@ -195,14 +275,9 @@ player.addEventListener('playing',()=>{errorMessage='';render();});
 player.addEventListener('pause',()=>{releaseWakeLock();render();});
 player.addEventListener('timeupdate',render);
 player.addEventListener('ended',()=>{
- if(finished)return;
+ if(finished||resting)return;
  if(currentRound<targetRounds){
-  currentRound++;
-  errorMessage='';
-  try{player.currentTime=0;}catch(e){}
-  render();
-  const promise=player.play();
-  if(promise&&promise.catch)promise.catch(()=>{render();});
+  startRest();
  }else{
   finished=true;
   releaseWakeLock();
@@ -214,7 +289,9 @@ player.addEventListener('error',()=>{
  render();
 });
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden&&isPlaying()&&!wakeLock)requestWakeLock();
+ if(document.hidden)return;
+ if(resting&&performance.now()>=restDeadline){finishRest();return;}
+ if(isPlaying()&&!wakeLock)requestWakeLock();
 });
 
 if(player.readyState>=1&&Number.isFinite(player.duration)&&player.duration>0)duration=player.duration;
