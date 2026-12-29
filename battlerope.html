@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="theme-color" content="#17283a"/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+<meta name="description" content="เครื่องเล่นคลิป Battle Rope 4 นาที เลือกจำนวนรอบได้ 3 4 หรือ 5 รอบ ปรับเวลาพักระหว่างรอบ 45–60 วินาที เล่นวนต่อเนื่องอัตโนมัติพร้อมนับรอบและเวลาที่เหลือ"/>
+<title>BATTLE ROPE VIDEO — เครื่องเล่นคลิป 4 นาที</title>
+<link rel="stylesheet" href="styles.css?v=tabata-player"/>
+<style>
+.hero-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.hero-links .guide-link{margin-top:0}
+.video-page .hero{grid-template-columns:1fr}
+.video-layout{display:grid;grid-template-columns:auto minmax(280px,350px);justify-content:center;gap:22px;align-items:start}
+.video-stage{position:relative;background:#0b1524;border-radius:20px;padding:10px;display:flex;justify-content:center;box-shadow:0 20px 45px #15223a1a}
+.video-stage video{display:block;height:min(72vh,680px);width:auto;max-width:100%;aspect-ratio:9/16;background:#000;border-radius:12px;object-fit:contain}
+.video-rest-overlay{position:absolute;inset:10px;z-index:2;border-radius:12px;background:#0b1524e6;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;pointer-events:none}
+.video-rest-overlay span{font-size:14px;font-weight:600;color:#d6deea}
+.video-rest-overlay strong{font:800 clamp(68px,10vw,116px)/1 Manrope,sans-serif;letter-spacing:-.05em;color:#ff9270}
+.video-rest-overlay small{font-size:13px;color:#b5c0d1}
+.video-panel{background:#101c2e;color:#fff;border-radius:20px;padding:24px;box-shadow:0 20px 45px #15223a1a;display:flex;flex-direction:column}
+.video-round{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:8px}
+.video-round span{color:#b5c0d1;font-size:13px}
+.video-round strong{font:800 clamp(44px,5vw,60px)/1 Manrope,sans-serif;letter-spacing:-.04em}
+.video-round .video-round-total{font:800 22px Manrope,sans-serif;color:#8ea0b8}
+.video-progress{height:8px;background:#314057;border-radius:10px;overflow:hidden;margin:16px 0 14px}
+.video-progress>div{height:100%;width:0;background:#ff7954;transition:width .25s}
+.video-remaining{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.video-remaining span{font-size:12px;color:#b5c0d1}
+.video-remaining strong{font:800 26px Manrope,sans-serif;letter-spacing:-.02em}
+.video-field{margin-top:20px}
+.video-field label{display:block;margin-bottom:7px;color:#c2cbd8;font-size:12px}
+.video-field select{width:100%;background:#25334a;border:1px solid #42536b;color:#fff;border-radius:10px;padding:11px 12px}
+.video-field select:focus-visible{outline:3px solid #ffae8d;outline-offset:3px}
+.video-field-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:7px}
+.video-field-head label{margin-bottom:0}
+.video-field output{font:800 13px Manrope,sans-serif;color:#ffb196;white-space:nowrap}
+.video-field input[type=range]{display:block;width:100%;margin:0;accent-color:#ff7954;cursor:pointer}
+.video-field input[type=range]:focus-visible{outline:3px solid #ffae8d;outline-offset:5px;border-radius:6px}
+.range-scale{display:flex;justify-content:space-between;margin-top:4px;font:700 10px Manrope,sans-serif;color:#8ea0b8}
+.video-meta{font-size:11px;color:#acb9cc;margin:10px 0 0}
+.video-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:18px}
+.video-controls .btn{width:100%;min-height:46px;padding:12px 8px;white-space:nowrap}
+.video-panel .timer-status{margin:10px 0 0}
+/* โหมด theater: ขยายเต็มหน้าต่างเบราว์เซอร์โดยไม่ใช้ Fullscreen API */
+body.theater{overflow:hidden}
+.theater .video-layout{position:fixed;inset:0;z-index:300;background:#0b1524;padding:18px 24px;gap:24px;align-items:center;justify-content:center;grid-template-columns:auto minmax(300px,360px);overflow:auto}
+.theater .video-stage{background:transparent;box-shadow:none;padding:0;max-width:none}
+.theater .video-stage video{height:calc(100vh - 36px);height:calc(100dvh - 36px);width:auto;max-width:100%;border-radius:14px}
+.theater .video-panel{width:100%;max-width:none;margin:0;box-shadow:none;border:1px solid #ffffff24}
+.theater .video-rest-overlay{inset:0}
+@media(max-width:859px){
+ .video-layout{grid-template-columns:1fr;gap:14px}
+ .video-stage{max-width:420px;width:100%;margin:0 auto}
+ .video-stage video{width:100%;height:auto;max-height:78vh}
+ .video-panel{max-width:420px;width:100%;margin:0 auto;padding:20px}
+ .theater .video-layout{grid-template-columns:1fr;align-content:start;justify-content:stretch;padding:12px;gap:12px}
+ .theater .video-stage{max-width:420px;width:100%}
+ .theater .video-stage video{width:100%;height:auto;max-height:68vh;max-height:68dvh}
+ .theater .video-panel{max-width:420px;width:100%;margin:0 auto}
+}
+@media(max-width:620px){.video-controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="video-page">
+<header class="header">
+ <div class="shell">
+  <nav class="nav">
+   <div class="brand">MOVE<span> / </span>STRONG</div>
+   <div class="navlinks"><a href="index.html">คู่มือหลัก</a><a href="guide2.html">คู่มือที่ 2</a><a href="tabata.html">คลิป Tabata</a></div>
+  </nav>
+  <div class="hero">
+   <div class="hero-copy">
+    <div class="eyebrow">BATTLE ROPE VIDEO · HIIT · 4 MINUTES</div>
+    <h1>คลิป Battle Rope<br/><em>4 นาที</em></h1>
+    <p class="lead">เปิดคลิปฝึก Battle Rope 4 นาที แล้วเลือกจำนวนรอบที่จะเล่นต่อเนื่อง</p>
+    <p class="weekly-summary">1 รอบ = 4:01 · พักระหว่างรอบ 45–60 วินาที · 3 รอบ ≈ 14 นาที</p>
+    <div class="hero-links">
+     <a class="guide-link" href="index.html">← คู่มือหลัก (Tabata 4 สัปดาห์)</a>
+     <a class="guide-link dark" href="guide2.html">คู่มือที่ 2 · Dumbbell × Cardio →</a>
+     <a class="guide-link dark" href="tabata.html">▶ คลิป Tabata 4 นาที</a>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+<main class="shell">
+ <section class="section" id="video-section">
+  <div class="section-heading">
+   <div><div class="kicker">01 / Battle Rope video</div><h2>เครื่องเล่นคลิป Battle Rope</h2></div>
+   <div class="heading-note">เล่นวนอัตโนมัติ · พักระหว่างรอบ 45–60 วินาทีจนครบจำนวนรอบที่เลือก</div>
+  </div>
+  <div class="video-layout">
+   <div class="video-stage">
+    <video id="player" controls playsinline preload="metadata" poster="videos/battle-ropes-poster.jpg" src="videos/battle-ropes.mp4">เบราว์เซอร์นี้ไม่รองรับการเล่นวิดีโอ</video>
+    <div class="video-rest-overlay" id="video-rest-overlay" aria-hidden="true" hidden>
+     <span>พักก่อนรอบถัดไป</span>
+     <strong id="video-rest-count">45</strong>
+     <small id="video-rest-next">รอบที่ 2 / 3</small>
+    </div>
+   </div>
+   <div class="video-panel" role="region" aria-label="ตัวควบคุมการเล่นคลิป Battle Rope">
+    <div class="timer-eyebrow" id="video-phase">พร้อมเริ่ม</div>
+    <div class="video-round" aria-live="polite"><span>รอบที่</span><strong id="video-round">1</strong><span class="video-round-total" id="video-round-total">/ 3</span></div>
+    <div class="video-progress" aria-hidden="true"><div id="video-progress-fill"></div></div>
+    <div class="video-remaining"><span>เหลือทั้งหมด</span><strong id="video-remaining">13:34</strong></div>
+    <div class="video-field">
+     <label for="video-rounds">จำนวนรอบที่เล่น</label>
+     <select id="video-rounds"><option value="3" selected>3 รอบ (ค่าเริ่มต้น)</option><option value="4">4 รอบ</option><option value="5">5 รอบ</option></select>
+    </div>
+    <div class="video-field">
+     <div class="video-field-head">
+      <label for="video-rest">พักระหว่างรอบ</label>
+      <output id="video-rest-value" for="video-rest">45 วินาที</output>
+     </div>
+     <input type="range" id="video-rest" min="45" max="60" step="5" value="45" aria-valuetext="45 วินาที"/>
+     <div class="range-scale" aria-hidden="true"><span>45 วิ</span><span>60 วิ</span></div>
+    </div>
+    <p class="video-meta" id="video-meta">รวม 3 รอบ · พักรอบละ 45 วินาที · ประมาณ 13 นาที 34 วินาที</p>
+    <div class="video-controls">
+     <button type="button" class="btn" id="video-toggle">▶ เริ่ม</button>
+     <button type="button" class="btn secondary" id="video-mute" title="ปิดเสียง">🔇 ปิดเสียง</button>
+     <button type="button" class="btn secondary" id="video-reset">↻ เริ่มใหม่</button>
+     <button type="button" class="btn secondary" id="video-theater" aria-pressed="false" title="ขยายเต็มหน้าต่างเบราว์เซอร์ (กด Esc เพื่อออก)">🎭 โหมด theater</button>
+    </div>
+    <div class="timer-status" id="video-status" role="status" hidden></div>
+   </div>
+  </div>
+  <div class="info-strip">
+   <div class="mini"><b>⏱️ 1 รอบ = 4:01</b><span>คลิป Battle Rope HIIT ต่อเนื่องจนจบ 1 รอบ</span></div>
+   <div class="mini"><b>🔁 พักได้ 45–60 วินาทีทุกครั้งที่จบรอบ</b><span>ค่าเริ่มต้น 45 วินาที ปรับเพิ่ม–ลดทีละ 5 วินาที · ระบบเริ่มรอบถัดไปให้อัตโนมัติ หรือกด "ข้ามการพัก" ได้ · จำค่าที่เลือกไว้</span></div>
+   <div class="mini"><b>⏳ เวลารวมโดยประมาณ</b><span id="video-totals">3 รอบ 13:34 · 4 รอบ 18:21 · 5 รอบ 23:07 (พัก 45 วินาที)</span></div>
+  </div>
+  <div class="hint"><b>ก่อนเริ่ม:</b> วอร์ม 5 นาที และคูลดาวน์ 5 นาทีหลังจบ · จบแต่ละรอบพักตามเวลาที่เลือก (45–60 วินาที) แล้วเริ่มรอบถัดไปอัตโนมัติ · หากเจ็บไหล่ หลัง เข่า เหนื่อยผิดปกติ หรือเวียนศีรษะ ให้หยุดพักทันที</div>
+ </section>
+</main>
+<footer class="footer"><div class="shell"><b>MOVE / STRONG — Battle Rope Video Player</b><p>เครื่องเล่นคลิปฝึก Battle Rope 4 นาทีสำหรับฝึกที่บ้าน · ไฟล์วิดีโอเก็บไว้ในเว็บ (videos/battle-ropes.mp4) หน้าเว็บนี้ใช้เพื่อวางแผนออกกำลังกาย ไม่ใช่การวินิจฉัยโรค</p><p class="sources"><a href="index.html">← คู่มือหลัก (Tabata 4 สัปดาห์)</a> · <a href="guide2.html">คู่มือที่ 2 (Dumbbell × Cardio) →</a> · <a href="tabata.html">ดูคลิป Tabata 4 นาที →</a></p></div></footer>
+<script src="battlerope-video.js?v=battlerope-3"></script>
+</body>
+</html>
