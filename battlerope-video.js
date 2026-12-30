@@ -24,7 +24,7 @@ const restNextEl=el('video-rest-next');
 
 const ALLOWED_ROUNDS=[3,4,5];
 const DEFAULT_ROUNDS=3;
-const FALLBACK_DURATION=241.46;
+const FALLBACK_DURATION=244.17;
 const MIN_REST=45;
 const MAX_REST=60;
 const REST_STEP=5;
